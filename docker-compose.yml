@@ -1,0 +1,37 @@
+# docker compose up
+#
+# Runs the demo: a seeded shop database, questions asked in words, and then
+# the statements the guard refuses. No API key and no network.
+#
+# To serve the API instead:
+#   docker compose --profile api up
+# then:
+#   curl -s localhost:8000/query -H 'content-type: application/json' \
+#     -d '{"question":"revenue by category"}'
+
+services:
+  demo:
+    build: .
+    command: ["python", "-m", "demo.ask"]
+
+  api:
+    build: .
+    profiles: ["api"]
+    command:
+      - uvicorn
+      - app.main:build
+      - --factory
+      - --host=0.0.0.0
+      - --port=8000
+    environment:
+      # Works with no API key. Add PROVIDERS=groq,template and GROQ_API_KEY
+      # to put a model in front of the template fallback.
+      PROVIDERS: template
+      DATABASE_PATH: /app/data/analytics.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - analytics-data:/app/data
+
+volumes:
+  analytics-data:
