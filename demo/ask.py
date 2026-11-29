@@ -55,14 +55,17 @@ def show_table(columns: list[str], rows: list[list[object]], limit: int = 6) -> 
 
     widths = [len(str(c)) for c in columns]
     for row in rows[:limit]:
-        widths = [max(w, len(str(v))) for w, v in zip(widths, row)]
+        widths = [max(w, len(str(v))) for w, v in zip(widths, row, strict=False)]
     widths = [min(w, 34) for w in widths]
 
-    header = "  ".join(str(c).ljust(w)[:w] for c, w in zip(columns, widths))
+    header = "  ".join(str(c).ljust(w)[:w] for c, w in zip(columns, widths, strict=True))
     print("    " + header)
     print("    " + "  ".join("-" * w for w in widths))
     for row in rows[:limit]:
-        print("    " + "  ".join(str(v).ljust(w)[:w] for v, w in zip(row, widths)))
+        cells = "  ".join(
+            str(v).ljust(w)[:w] for v, w in zip(row, widths, strict=False)
+        )
+        print("    " + cells)
     if len(rows) > limit:
         print(f"    ... {len(rows) - limit} more row(s)")
 
@@ -118,10 +121,10 @@ async def main() -> None:
 
     banner("4. An unbounded query gets a bound")
     checked = guard("SELECT * FROM order_items", allowed_tables=ALLOWED_TABLES)
-    print(f"  in   SELECT * FROM order_items")
+    print("  in   SELECT * FROM order_items")
     print(f"  out  {checked.sql}")
     checked = guard("SELECT * FROM order_items LIMIT 999999", allowed_tables=ALLOWED_TABLES)
-    print(f"\n  in   SELECT * FROM order_items LIMIT 999999")
+    print("\n  in   SELECT * FROM order_items LIMIT 999999")
     print(f"  out  {checked.sql}   (clamped={checked.limit_clamped})")
 
     analytics.close()

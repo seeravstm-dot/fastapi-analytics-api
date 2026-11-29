@@ -203,9 +203,8 @@ def _require_select(statement: Statement) -> None:
     if keywords and keywords[0] == "WITH" and "SELECT" in keywords:
         return
 
-    raise SqlNotAllowed(
-        f"only SELECT is allowed, got {kind if kind != 'UNKNOWN' else 'an unrecognised statement'}"
-    )
+    described = kind if kind != "UNKNOWN" else "an unrecognised statement"
+    raise SqlNotAllowed(f"only SELECT is allowed, got {described}")
 
 
 def _cte_names(statement: Statement) -> set[str]:
@@ -221,7 +220,10 @@ def _cte_names(statement: Statement) -> set[str]:
             continue
         following = [t for t in tokens[index + 1 : index + 4]]
         words = [t.normalized.upper() for t in following]
-        if words[:1] == ["AS"] and any(t.ttype is T.Punctuation and t.value == "(" for t in following):
+        opens_paren = any(
+            t.ttype is T.Punctuation and t.value == "(" for t in following
+        )
+        if words[:1] == ["AS"] and opens_paren:
             names.add(token.value.strip('"').lower())
     return names
 

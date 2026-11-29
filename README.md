@@ -1,5 +1,9 @@
 # fastapi-analytics-api
 
+[![tests](https://github.com/seeravstm-dot/fastapi-analytics-api/actions/workflows/ci.yml/badge.svg)](https://github.com/seeravstm-dot/fastapi-analytics-api/actions/workflows/ci.yml)
+![python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+![tests count](https://img.shields.io/badge/tests-169-brightgreen)
+
 Ask a question in words, get rows back. A FastAPI service that turns natural
 language into SQL, checks the SQL before running it, and keeps answering when
 the model provider is down.

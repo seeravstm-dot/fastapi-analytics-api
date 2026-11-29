@@ -21,7 +21,9 @@ def test_the_default_is_the_template_provider_alone() -> None:
 def test_the_chain_order_comes_from_configuration() -> None:
     """Which endpoint is tried first depends on price and latency on the day,
     and that should not need a deploy."""
-    settings = Settings.load({"PROVIDERS": "groq,openrouter", "GROQ_API_KEY": "k", "OPENROUTER_API_KEY": "k2"})
+    settings = Settings.load(
+        {"PROVIDERS": "groq,openrouter", "GROQ_API_KEY": "k", "OPENROUTER_API_KEY": "k2"}
+    )
 
     assert settings.provider_names[:2] == ("groq", "openrouter")
 

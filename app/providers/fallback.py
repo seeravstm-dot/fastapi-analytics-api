@@ -26,8 +26,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Callable, Sequence
 
 from .base import Completion, Provider, ProviderError
 
@@ -39,7 +39,7 @@ log = logging.getLogger("providers.fallback")
 class AllProvidersFailed(RuntimeError):
     """Every provider in the chain failed. Carries what each one said."""
 
-    def __init__(self, attempts: Sequence["Attempt"]) -> None:
+    def __init__(self, attempts: Sequence[Attempt]) -> None:
         self.attempts = list(attempts)
         detail = "; ".join(f"{a.provider}: {a.error}" for a in self.attempts) or "no providers"
         super().__init__(f"all providers failed ({detail})")
@@ -168,7 +168,7 @@ class ProviderChain:
                     provider.complete(prompt, timeout=self.timeout),
                     timeout=self.timeout,
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 # The provider ignored its own timeout. wait_for is the outer
                 # guarantee: without it one hung connection holds the request
                 # open past any limit the caller set.
